@@ -1,0 +1,70 @@
+{
+  "name": "velvet",
+  "productName": "Velvet",
+  "version": "0.1.0",
+  "description": "Synced lyrics, album covers and neon edge lights for your Windows desktop.",
+  "main": "./out/main/index.js",
+  "private": true,
+  "scripts": {
+    "helper:build": "dotnet publish helper/NowPlaying -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o resources/helper",
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "dist": "npm run helper:build && electron-vite build && electron-builder --win",
+    "start": "electron-vite build && electron-vite preview"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "build": {
+    "appId": "com.velvet.app",
+    "productName": "Velvet",
+    "files": [
+      "out/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/helper",
+        "to": "helper"
+      },
+      {
+        "from": "resources",
+        "to": ".",
+        "filter": [
+          "icon.png",
+          "tray.png",
+          "tray@2x.png"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico"
+    }
+  },
+  "keywords": [
+    "lyrics",
+    "spotify",
+    "electron",
+    "windows",
+    "now-playing"
+  ]
+}
