@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velvet for Windows</title>
+<meta name="claude:search" content="Download page for Velvet, a Windows desktop app that shows synced lyrics, album covers and neon edge lights for the music you play. The page itself is framed by running LED lights, plays live flying lyrics, scrolls through six lyric styles on a pinned screen and ends with a big download button. Dark, motion-heavy landing page like an Awwwards site of the day or a music visualiser.">
+<meta name="description" content="Velvet puts synced lyrics, your album cover and neon edge lights on your Windows desktop. Six lyric styles, a full-screen Now Playing screen, free download.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b080d;--bg2:#130e17;--ink:#f4eff7;--mute:#9d95a6;--line:#261e2c;--r:#ff3b5c;--b:#3b8bff;--p:#9b5cff;--g:#2fe07a;--rose:#ff4f8b;--mx:50%;--my:30%}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,'Segoe UI',sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Inter,system-ui,sans-serif;font-weight:800;line-height:1.02;margin:0;letter-spacing:-0.02em}
+a{color:inherit}
+.band{padding-block:clamp(56px,9vw,140px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);transition:transform .25s cubic-bezier(.2,.9,.3,1.3),background .2s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.btn.dl{background:var(--ink);color:#120a14;border:0}
+.btn.dl::before{content:'';position:absolute;inset:-2px;border-radius:inherit;z-index:-1;background:conic-gradient(from var(--a),var(--r),var(--b),var(--p),var(--g),var(--r));animation:spin 4s linear infinite;opacity:.9}
+.btn.dl:hover{background:#fff}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.sub{color:var(--mute);font-size:17px;max-width:38em;margin:16px 0 0}
+section h2{font-size:clamp(32px,4.6vw,60px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* The whole window is framed by Velvet's edge lights: red top, blue right, purple bottom, green left, with two running beams. */
+.edge{position:fixed;inset:0;z-index:20;pointer-events:none;padding:3px;background:conic-gradient(from var(--a) at 50% 50%,transparent 0 18%,#fff 22%,transparent 26% 68%,#fff 72%,transparent 76%),linear-gradient(90deg,var(--g) 0 1.2%,transparent 1.2% 98.8%,var(--b) 98.8%),linear-gradient(180deg,var(--r) 0 2%,transparent 2% 98%,var(--p) 98%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 6s linear infinite}
+.edge-glow{position:fixed;inset:0;z-index:19;pointer-events:none;box-shadow:inset 0 14px 40px -18px var(--r),inset -14px 0 40px -18px var(--b),inset 0 -14px 40px -18px var(--p),inset 14px 0 40px -18px var(--g)}
+nav{position:fixed;top:14px;left:50%;z-index:15;transform:translateX(-50%);width:min(980px,calc(100% - 32px));display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(18,13,22,.7);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px) saturate(1.4)}
+nav .brand{display:flex;align-items:center;gap:10px;font:800 17px Unbounded,sans-serif;text-decoration:none;margin-right:auto}
+nav .brand img{width:30px;height:30px;border-radius:8px}
+nav .links{display:flex;gap:4px}
+nav .links a{padding:8px 14px;border-radius:999px;font-size:14px;color:var(--mute);text-decoration:none;transition:color .2s,background .2s}
+nav .links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+nav .btn{min-height:40px;padding:0 18px;font-size:14px}
+@media(max-width:720px){nav .links{display:none}}
+</style>
+<div class="edge" aria-hidden="true"></div>
+<div class="edge-glow" aria-hidden="true"></div>
+<nav>
+  <a class="brand" href="#top"><img src="icon.png" alt="">Velvet</a>
+  <div class="links"><a href="#styles">Styles</a><a href="#features">Features</a><a href="#faq">FAQ</a><a href="https://github.com/mahek-lineswala/velvet">GitHub</a></div>
+  <a class="btn dl" href="https://github.com/mahek-lineswala/velvet/releases/latest/download/Velvet-Setup.exe">Download</a>
+</nav>
+
+<style>
+/* Hero: a live lyric scene — words fly toward you over drifting album-colour light. */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;padding:120px max(5vw,16px) 64px;text-align:center;isolation:isolate}
+.orb{position:absolute;border-radius:50%;z-index:-2;will-change:transform}
+.o1{width:70vmax;height:70vmax;left:-20vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(255,59,92,.38),transparent);animation:drift1 18s ease-in-out infinite alternate}
+.o2{width:60vmax;height:60vmax;right:-22vmax;top:-10vmax;background:radial-gradient(closest-side,rgba(155,92,255,.42),transparent);animation:drift2 22s ease-in-out infinite alternate}
+.o3{width:55vmax;height:55vmax;left:10vmax;bottom:-34vmax;background:radial-gradient(closest-side,rgba(59,139,255,.3),transparent);animation:drift1 26s ease-in-out infinite alternate-reverse}
+.spot{position:absolute;inset:0;z-index:-1;background:radial-gradient(600px circle at var(--mx) var(--my),rgba(255,255,255,.07),transparent 60%)}
+@keyframes drift1{to{transform:translate(12vmax,8vmax) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-10vmax,12vmax) scale(.9)}}
+.stage{position:relative;width:min(1100px,100%);height:clamp(220px,34vw,380px);margin:8px auto 0;font-family:Unbounded,Inter,sans-serif;font-weight:800}
+.w{position:absolute;left:50%;top:62%;font-size:clamp(40px,9vw,120px);line-height:1;white-space:nowrap;color:#fff;transition:transform .45s cubic-bezier(.2,.75,.25,1),left .45s cubic-bezier(.2,.75,.25,1),opacity .45s,filter .45s;will-change:transform}
+.w.now{text-shadow:0 0 40px rgba(255,79,139,.55)}
+.w.ahead{color:rgba(255,255,255,.75)}
+@starting-style{.w{opacity:0;transform:translate(-50%,-50%) translate(0,-210%) scale(.16)}}
+.hero h1{font-size:clamp(34px,5.4vw,64px);max-width:14ch;margin:0 auto}
+.hero .lead{font-size:18px;color:var(--mute);max-width:36em;margin:18px auto 30px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.hero .meta{margin-top:16px;font-size:14px;color:var(--mute)}
+.hint{margin-top:10px;font-size:13px;color:#6f6779}
+</style>
+<header class="hero" id="top">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="spot"></div>
+  <div>
+    <div class="stage" id="stage" aria-hidden="true"></div>
+    <div class="hint">Kinetic style, with Velvet's preview song</div>
+    <h1>Your music, lit up.</h1>
+    <p class="lead">Synced lyrics, the album cover and neon edge lights on your Windows desktop — for whatever's playing in Spotify, YouTube or your browser.</p>
+    <div class="ctas">
+      <a class="btn dl" href="https://github.com/mahek-lineswala/velvet/releases/latest/download/Velvet-Setup.exe">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.5 10.4 4.5v7H3zm8.4-1.1L21 3v8.5h-9.6zM3 12.5h7.4v7L3 18.5zm8.4 0H21V21l-9.6-1.3z"/></svg>
+        Download for Windows
+      </a>
+      <a class="btn" href="#styles">See the styles</a>
+    </div>
+    <div class="meta">v0.1.0 · Windows 10 &amp; 11 · 64-bit · free</div>
+  </div>
+</header>
+
+<style>
+.ticker{overflow:hidden;border-block:1px solid var(--line);background:var(--bg2);padding:18px 0}
+.ticker .row{display:flex;width:max-content;gap:48px;animation:tick 28s linear infinite}
+.ticker span{font:600 clamp(22px,3vw,34px) Unbounded,sans-serif;color:#3a3043;white-space:nowrap;display:flex;align-items:center;gap:48px}
+.ticker span::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--c)}
+.ticker:hover .row{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<div class="ticker" aria-hidden="true"><div class="row" id="tick"></div></div>
+
+<style>
+/* Styles: a pinned screen plays each style live while its name scrolls past. */
+#styles .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);margin-top:48px}
+.pin{position:sticky;top:110px;align-self:start}
+.mon{position:relative;padding:10px;border-radius:16px;background:#050406;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px #1e1823}
+.mon .glass{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;container-type:inline-size}
+.mon .led{position:absolute;inset:-2px;border-radius:18px;padding:2px;pointer-events:none;background:conic-gradient(from var(--a),var(--r),var(--b),var(--p),var(--g),var(--r));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 5s linear infinite}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.dots i{width:8px;height:8px;border-radius:99px;background:#3a3043;transition:width .4s,background .4s}
+.dots i.on{width:28px;background:var(--ink)}
+.list{display:flex;flex-direction:column}
+.item{padding:28px 0 28px 24px;border-left:2px solid var(--line);min-height:44vh;display:flex;flex-direction:column;justify-content:center;transition:border-color .4s}
+.item h3{font-size:clamp(26px,3vw,38px);color:#4a4052;transition:color .4s}
+.item p{color:var(--mute);margin:12px 0 0;max-width:30em}
+.item.on{border-color:var(--c)}
+.item.on h3{color:var(--ink)}
+@media(max-width:900px){#styles .grid{grid-template-columns:minmax(0,1fr)}.pin{top:76px;z-index:2;background:var(--bg);padding-bottom:10px}.item{min-height:38vh}}
+/* The live demos. Sizes are in cqw (1% of the screen's width). */
+.demo{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;overflow:hidden}
+.demo.on{opacity:1}
+.demo:not(.on) *{animation-play-state:paused!important}
+.dw{font-family:Unbounded,Inter,sans-serif;font-weight:800}
+/* Constellation */
+.d-constellation{background:radial-gradient(80% 70% at 70% 20%,#26305e,transparent 70%),linear-gradient(#0b0d1f,#05060d)}
+.d-constellation svg{position:absolute;inset:0;width:100%;height:100%}
+.d-constellation line{stroke:rgba(255,255,255,.55);stroke-width:.25;stroke-dasharray:40;stroke-dashoffset:40;transition:stroke-dashoffset .6s ease}
+.d-constellation line.on{stroke-dashoffset:0}
+.d-constellation circle.st{fill:#fff}
+.d-constellation text{fill:rgba(255,255,255,.35);font:600 3.6px Inter,sans-serif;text-anchor:middle;transition:fill .3s,font-size .3s}
+.d-constellation text.sung{fill:rgba(255,255,255,.85)}
+.d-constellation text.now{fill:#fff;font-size:5.4px}
+.d-constellation circle.ring{fill:none;stroke:#9fc0ff;stroke-width:.35;transition:cx .5s,cy .5s}
+.d-constellation .bg-star{fill:rgba(255,255,255,.4)}
+/* Kinetic */
+.d-kinetic{background:radial-gradient(60% 80% at 50% 110%,#ff4f8b,transparent 70%),linear-gradient(160deg,#3a0f3d,#140619)}
+.d-kinetic .streak{position:absolute;left:50%;top:50%;width:14cqw;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7));transform-origin:0 0;animation:warp 1.6s linear infinite}
+@keyframes warp{from{transform:rotate(var(--r)) translateX(4cqw) scaleX(.2);opacity:0}30%{opacity:1}to{transform:rotate(var(--r)) translateX(60cqw) scaleX(1);opacity:0}}
+.d-kinetic .w{font-size:12cqw;top:60%}
+/* Code */
+.d-code{background:#0e0f15;font:2.1cqw/1.65 'Cascadia Code',Consolas,monospace;color:#cdd3e0;display:flex;flex-direction:column}
+.d-code .tabs{display:flex;background:#08090d;font-size:1.7cqw}
+.d-code .tabs span{padding:1cqw 2.4cqw;color:#6c7086}
+.d-code .tabs span:first-child{color:#e6e9f2;background:#0e0f15;box-shadow:inset 0 2px 0 var(--g)}
+.d-code .rows{flex:1;padding:2cqw 3cqw;display:flex;flex-direction:column;justify-content:flex-end}
+.d-code .rows div{display:flex;gap:3cqw;white-space:pre}
+.d-code .rows i{font-style:normal;color:#4b5064;width:3cqw;text-align:right}
+.d-code .cur{background:rgba(255,255,255,.05);box-shadow:inset 2px 0 0 var(--g)}
+.k{color:#ff79c6}.f{color:#82aaff}.s{color:#a6e3a1}.c{color:#6c7086;font-style:italic}.n{color:#bd93f9}
+.caret{display:inline-block;width:.55em;height:1.1em;vertical-align:-.15em;background:var(--g);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.d-code .status{display:flex;gap:3cqw;padding:.6cqw 2.4cqw;background:#0f7a43;color:#eafff2;font-size:1.5cqw}
+/* Design */
+.d-design{background:#1e1e1e radial-gradient(circle,rgba(255,255,255,.08) .15cqw,transparent .2cqw) 0 0/2.6cqw 2.6cqw;font-family:Inter,sans-serif}
+.d-design .fr{position:absolute;left:14%;top:16%;width:72%;height:70%;border-radius:2px;background:radial-gradient(90% 90% at 90% 0%,#7b3cff,transparent 60%),linear-gradient(160deg,#2a1638,#120b19);box-shadow:0 0 0 1px rgba(13,153,255,.5)}
+.d-design .lab{position:absolute;left:14%;top:10%;font-size:1.7cqw;color:#0d99ff}
+.d-design .dt{position:absolute;color:#fff;font:800 6.4cqw/1 Unbounded,Inter,sans-serif;opacity:0;transition:opacity .3s;white-space:nowrap}
+.d-design .dt.big{font-size:9cqw;color:#ff8fc0}
+.d-design .dt.shown{opacity:1}
+.d-design .sk{position:absolute;height:5cqw;border-radius:1cqw;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.18),rgba(255,255,255,.06)) 0 0/200% 100%;animation:shim 1.3s linear infinite;transition:opacity .2s}
+.d-design .sk.gone{opacity:0}
+@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.d-design .sel{position:absolute;border:1.5px solid #0d99ff;transition:all .45s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+.d-design .sel::before,.d-design .sel::after{content:'';position:absolute;width:6px;height:6px;background:#fff;border:1.5px solid #0d99ff}
+.d-design .sel::before{left:-4px;top:-4px}.d-design .sel::after{right:-4px;bottom:-4px}
+.d-design .cur{position:absolute;transition:all .45s cubic-bezier(.3,.8,.3,1)}
+.d-design .cur svg{width:2.4cqw;height:2.4cqw;fill:#a259ff;stroke:#fff;stroke-width:1.2;display:block}
+.d-design .cur b{position:absolute;left:1.8cqw;top:2cqw;padding:.2cqw .8cqw;border-radius:.4cqw 1cqw 1cqw 1cqw;background:#a259ff;font:600 1.5cqw Inter,sans-serif;white-space:nowrap}
+.d-design .ai{position:absolute;right:3%;top:3%;padding:.5cqw 1.4cqw;border-radius:99px;background:rgba(162,89,255,.25);color:#d6b8ff;font-size:1.6cqw}
+/* Chat */
+.d-chat{background:radial-gradient(70% 70% at 50% 0%,#1d3a66,transparent 70%),#050608;display:flex;justify-content:center}
+.d-chat .ph{width:52%;display:flex;flex-direction:column;justify-content:flex-end;gap:.8cqw;padding:3cqw 2cqw;font:500 2.2cqw/1.3 Inter,sans-serif;background:rgba(0,0,0,.6)}
+.d-chat .b{max-width:80%;padding:1cqw 1.8cqw;border-radius:2.4cqw;animation:pop .4s cubic-bezier(.2,1.3,.4,1) both}
+.d-chat .in{align-self:flex-start;background:#3a3a3c;transform-origin:0 100%}
+.d-chat .out{align-self:flex-end;background:#0a84ff;transform-origin:100% 100%}
+.d-chat .dots3{display:flex;gap:.6cqw;padding:1.4cqw 1.8cqw}
+.d-chat .dots3 i{width:1cqw;height:1cqw;border-radius:50%;background:#9a9a9e;animation:dot 1.2s ease-in-out infinite}
+.d-chat .dots3 i:nth-child(2){animation-delay:.15s}.d-chat .dots3 i:nth-child(3){animation-delay:.3s}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(1cqw)}}
+@keyframes dot{30%{transform:translateY(-.6cqw);opacity:1}0%,60%,100%{opacity:.5}}
+/* Vinyl */
+.d-vinyl{background:radial-gradient(60% 80% at 50% 100%,#ff7a3c,transparent 70%),linear-gradient(160deg,#2b0d12,#0c0507)}
+.d-vinyl .disc{position:absolute;left:50%;top:58%;width:44cqw;height:44cqw;margin:-22cqw 0 0 -22cqw;border-radius:50%;background:radial-gradient(circle,#e8e8e8 0 1.6%,transparent 2%),radial-gradient(circle,transparent 0 27%,transparent 27%),repeating-radial-gradient(circle,#131313 0 .25cqw,#0a0a0a .25cqw .55cqw);box-shadow:0 2cqw 5cqw rgba(0,0,0,.6);animation:rot 2s linear infinite}
+.d-vinyl .disc::before{content:'';position:absolute;inset:31%;border-radius:50%;background:conic-gradient(#ff4f8b,#ff9a3c,#ffd36e,#ff4f8b)}
+.d-vinyl .disc::after{content:'';position:absolute;left:50%;top:50%;width:2%;height:2%;margin:-1%;border-radius:50%;background:#ddd}
+.d-vinyl svg{position:absolute;inset:0;width:100%;height:100%}
+.d-vinyl text{font:800 4.2px Unbounded,Inter,sans-serif;fill:rgba(255,255,255,.3)}
+.d-vinyl tspan{transition:fill .25s}
+.d-vinyl tspan.sung{fill:#fff}
+.d-vinyl tspan.now{fill:#ffd36e}
+</style>
+<section class="band" id="styles">
+  <div class="wrap">
+    <h2>Six ways to see a song</h2>
+    <p class="sub">Pick one in Settings, or turn on Shuffle and every song gets its own. All of them move with the beat.</p>
+    <div class="grid">
+      <div class="pin">
+        <div class="mon"><div class="led"></div><div class="glass" id="glass"></div></div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* Features as a bento grid, each card with its own small live animation. */
+#features{background:var(--bg2);border-block:1px solid var(--line)}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(220px,auto);gap:16px;margin-top:48px}
+.cell{position:relative;overflow:hidden;border-radius:22px;padding:26px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;min-height:300px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),border-color .3s}
+.cell:hover{transform:translateY(-4px);border-color:#3d3346}
+.cell h3{font-size:20px;margin-bottom:8px}
+.cell p{margin:0;color:var(--mute);font-size:15px;max-width:30em}
+.cell .art{flex:1;min-height:130px;display:grid;place-items:center;margin-bottom:18px}
+.c1{grid-column:span 4;grid-row:span 2}.c2{grid-column:span 2}.c3{grid-column:span 2}.c4{grid-column:span 2}.c5{grid-column:span 2}.c6{grid-column:span 2}
+@media(max-width:900px){.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.c1{grid-column:span 2;grid-row:span 1;min-height:420px}.c2,.c3,.c4,.c5,.c6{grid-column:span 1}}
+@media(max-width:560px){.bento{grid-template-columns:minmax(0,1fr)}.c1,.c2,.c3,.c4,.c5,.c6{grid-column:span 1}}
+/* 1: karaoke — words light up in time. */
+.kara{font:800 clamp(26px,3.6vw,48px)/1.2 Unbounded,sans-serif;text-align:center;padding:0 24px}
+.kara span{color:#3a3043;transition:color .25s,text-shadow .25s}
+.kara span.on{color:#fff;text-shadow:0 0 30px rgba(255,79,139,.6)}
+.kara span.done{color:#c9c1d1}
+/* 2: a little screen with edge lights. */
+.mini{position:relative;width:min(70%,220px);aspect-ratio:16/10;border-radius:8px;background:#060508}
+.mini::before{content:'';position:absolute;inset:-2px;border-radius:10px;padding:3px;background:conic-gradient(from var(--a),transparent 0 20%,#fff 24%,transparent 28% 70%,#fff 74%,transparent 78%),linear-gradient(90deg,var(--g) 0 4%,transparent 4% 96%,var(--b) 96%),linear-gradient(180deg,var(--r) 0 6%,transparent 6% 94%,var(--p) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 3s linear infinite}
+.mini::after{content:'';position:absolute;inset:-18px;border-radius:24px;z-index:-1;box-shadow:0 0 50px rgba(155,92,255,.35)}
+/* 3: spinning record. */
+.rec{width:min(44%,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ddd 0 2.5%,transparent 3%),radial-gradient(circle,transparent 0 28%,#0c0c0c 29%),conic-gradient(#ff4f8b,#ff9a3c,#ffd36e,#ff4f8b);box-shadow:0 0 0 2px #1b1b1b,0 20px 40px rgba(0,0,0,.5);animation:rot 2.2s linear infinite;position:relative}
+.rec::after{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);-webkit-mask:radial-gradient(circle,transparent 29%,#000 30%);mask:radial-gradient(circle,transparent 29%,#000 30%)}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* 4: player chips. */
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px}
+.chips span{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:var(--ink);animation:bob 3s ease-in-out infinite}
+.chips span:nth-child(2){animation-delay:-.6s}.chips span:nth-child(3){animation-delay:-1.2s}.chips span:nth-child(4){animation-delay:-1.8s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+/* 5: shuffle — stacked cards deal themselves. */
+.deck{position:relative;width:120px;height:80px}
+.deck i{position:absolute;inset:0;border-radius:10px;border:1px solid rgba(255,255,255,.12);animation:deal 4.5s cubic-bezier(.6,0,.2,1) infinite}
+.deck i:nth-child(1){background:linear-gradient(135deg,var(--r),var(--p))}
+.deck i:nth-child(2){background:linear-gradient(135deg,var(--b),var(--g));animation-delay:-1.5s}
+.deck i:nth-child(3){background:linear-gradient(135deg,var(--p),var(--rose));animation-delay:-3s}
+@keyframes deal{0%{transform:rotate(-8deg) translate(-14px,6px)}33%{transform:rotate(0) translate(0,0)}66%{transform:rotate(9deg) translate(16px,4px)}100%{transform:rotate(-8deg) translate(-14px,6px)}}
+/* 6: keycaps being pressed. */
+.keys{display:flex;gap:8px}
+.keys kbd{display:grid;place-items:center;min-width:56px;height:56px;padding:0 12px;border-radius:12px;background:linear-gradient(#2a2230,#1a1420);box-shadow:0 5px 0 #0c090e,0 0 0 1px #3a3043;font:600 15px Inter,sans-serif;animation:press 3s ease-in-out infinite}
+.keys kbd:nth-child(2){animation-delay:.12s}.keys kbd:nth-child(3){animation-delay:.24s}
+@keyframes press{0%,60%,100%{transform:translateY(0);box-shadow:0 5px 0 #0c090e,0 0 0 1px #3a3043}68%,80%{transform:translateY(4px);box-shadow:0 1px 0 #0c090e,0 0 0 1px var(--rose),0 0 24px rgba(255,79,139,.5)}}
+</style>
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>Made to live on your screen</h2>
+    <p class="sub">It sits quietly in the tray and wakes up when the music does.</p>
+    <div class="bento">
+      <div class="cell c1"><div class="art"><div class="kara" id="kara"></div></div><h3>Synced, word by word</h3><p>Lyrics follow the song and light up each word as it's sung.</p></div>
+      <div class="cell c2"><div class="art"><div class="mini"></div></div><h3>Neon edge lights</h3><p>An LED strip or running beams around your screen, pulsing with the bass.</p></div>
+      <div class="cell c3"><div class="art"><div class="rec"></div></div><h3>Now Playing screen</h3><p>Full screen, high-res cover, big lyrics. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> any time.</p></div>
+      <div class="cell c4"><div class="art"><div class="chips"><span>Spotify</span><span>YouTube</span><span>Your browser</span></div></div><h3>Works with your player</h3><p>If Windows shows it in the media controls, Velvet sees it.</p></div>
+      <div class="cell c5"><div class="art"><div class="deck"><i></i><i></i><i></i></div></div><h3>Shuffle styles</h3><p>Let every song pick its own look, or lock in a favourite.</p></div>
+      <div class="cell c6"><div class="art"><div class="keys"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>L</kbd></div></div><h3>Quiet when idle</h3><p>Starts with Windows if you like, and stops drawing the moment the music stops.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:48px;border-top:1px solid var(--line)}
+.step{padding:28px 28px 0 0}
+.step+.step{padding-left:28px;border-left:1px solid var(--line)}
+.step b{display:block;font:800 clamp(48px,7vw,96px)/1 Unbounded,sans-serif;background:linear-gradient(180deg,var(--c),transparent 90%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:12px}
+.step h3{font-size:19px;margin-bottom:8px}
+.step p{margin:0;color:var(--mute)}
+kbd{font:600 13px Inter,sans-serif;padding:2px 7px;border-radius:6px;border:1px solid #4a3d52;background:#1d1622}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.step+.step{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+</style>
+<section class="band" id="start">
+  <div class="wrap">
+    <h2>Up in a minute</h2>
+    <p class="sub">No account, no sign-in.</p>
+    <div class="steps">
+      <div class="step" style="--c:var(--r)"><b>1</b><h3>Install</h3><p>Run <code>Velvet-Setup.exe</code> and choose where it goes.</p></div>
+      <div class="step" style="--c:var(--b)"><b>2</b><h3>Play a song</h3><p>Spotify, or YouTube in your browser — anything that shows in Windows' media controls.</p></div>
+      <div class="step" style="--c:var(--p)"><b>3</b><h3>Watch it light up</h3><p>Lyrics and lights appear on your desktop. <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>L</kbd> opens Now Playing.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,5vw,80px)}
+@media(max-width:860px){#faq .wrap{grid-template-columns:minmax(0,1fr)}}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:20px 0;font:600 17px Inter,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:12px;height:12px;flex:none;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .3s}
+details[open] summary::after{transform:rotate(225deg) translate(-3px,0)}
+details p{margin:0 0 20px;color:var(--mute);animation:open .35s ease}
+details a{color:var(--ink)}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}}
+</style>
+<section class="band" id="faq">
+  <div class="wrap">
+    <div><h2>Questions</h2><p class="sub">Still stuck? Open an issue on <a href="https://github.com/mahek-lineswala/velvet/issues">GitHub</a>.</p></div>
+    <div>
+      <details open><summary>Windows says "Windows protected your PC"</summary><p>The installer isn't code-signed yet, so SmartScreen warns about it. Click <b>More info</b>, then <b>Run anyway</b>. The full source is on <a href="https://github.com/mahek-lineswala/velvet">GitHub</a> if you'd like to check it or build it yourself.</p></details>
+      <details><summary>Do I need anything else installed?</summary><p>No. Everything Velvet needs comes in the installer — just install it and play a song.</p></details>
+      <details><summary>Will it slow my PC down?</summary><p>The lights and lyrics only draw while music plays and stop as soon as it's paused. You can switch the lights off, or keep them to the Now Playing screen.</p></details>
+      <details><summary>Is there a Mac version?</summary><p>Not yet — Velvet is Windows-only for now.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+/* The download block: one big move, lots of room around it. */
+.cta{position:relative;overflow:hidden;text-align:center;padding-block:clamp(90px,14vw,200px);isolation:isolate}
+.cta::before{content:'';position:absolute;left:50%;top:50%;width:min(900px,140vw);aspect-ratio:1;translate:-50% -50%;z-index:-1;border-radius:50%;background:conic-gradient(from var(--a),rgba(255,59,92,.35),rgba(59,139,255,.35),rgba(155,92,255,.4),rgba(47,224,122,.3),rgba(255,59,92,.35));-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);animation:spin 14s linear infinite}
+.cta img{width:96px;height:96px;border-radius:24px;margin-bottom:28px;animation:float 5s ease-in-out infinite}
+.cta h2{font-size:clamp(36px,7vw,88px);max-width:12ch;margin:0 auto 36px}
+.cta .btn.dl{min-height:60px;padding:0 34px;font-size:18px}
+.cta .meta{margin-top:16px;color:var(--mute);font-size:14px}
+@keyframes float{50%{transform:translateY(-10px) rotate(-3deg)}}
+footer{padding:48px max(5vw,16px) 36px;border-top:1px solid var(--line);background:var(--bg2)}
+footer .cols{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:28px}
+footer .brand{display:flex;align-items:center;gap:10px;font:800 18px Unbounded,sans-serif}
+footer .brand img{width:28px;height:28px;border-radius:7px}
+footer p{color:var(--mute);font-size:14px;margin:12px 0 0;max-width:26em}
+footer h4{margin:0 0 12px;font:600 14px Inter,sans-serif;color:var(--ink)}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer li a{color:var(--mute);text-decoration:none;font-size:14px}
+footer li a:hover{color:var(--ink)}
+footer .base{max-width:1240px;margin:36px auto 0;padding-top:20px;border-top:1px solid var(--line);color:#6f6779;font-size:13px}
+@media(max-width:760px){footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>div:first-child{grid-column:span 2}}
+</style>
+<section class="cta">
+  <img src="icon.png" alt="Velvet icon">
+  <h2>Put your music on the walls.</h2>
+  <a class="btn dl" href="https://github.com/mahek-lineswala/velvet/releases/latest/download/Velvet-Setup.exe">Download Velvet for Windows</a>
+  <div class="meta">v0.1.0 · free · Windows 10 &amp; 11</div>
+</section>
+<footer>
+  <div class="cols">
+    <div><div class="brand"><img src="icon.png" alt="">Velvet</div><p>Synced lyrics, album covers and neon edge lights for Windows.</p></div>
+    <div><h4>Get it</h4><ul><li><a href="https://github.com/mahek-lineswala/velvet/releases/latest/download/Velvet-Setup.exe">Download</a></li><li><a href="https://github.com/mahek-lineswala/velvet/releases">All releases</a></li></ul></div>
+    <div><h4>Explore</h4><ul><li><a href="#styles">Styles</a></li><li><a href="#features">Features</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    <div><h4>Source</h4><ul><li><a href="https://github.com/mahek-lineswala/velvet">GitHub</a></li><li><a href="https://github.com/mahek-lineswala/velvet/issues">Report a bug</a></li></ul></div>
+  </div>
+  <div class="base">© 2026 Velvet · free for Windows</div>
+</footer>
+
+<script>
+{
+  const STYLES = [
+    ['constellation', 'Constellation', 'Each line becomes its own constellation, and the word being sung glows with a ring.', 'var(--b)'],
+    ['kinetic', 'Kinetic', 'Words fly toward you one after another, with warp streaks behind them.', 'var(--rose)'],
+    ['code', 'Code', 'Lyrics typed into a full-screen code editor — IntelliSense, multi-cursor and a lyrics diff.', 'var(--g)'],
+    ['design', 'Design', 'An AI designs each line on a Figma-style canvas, over the album cover.', 'var(--p)'],
+    ['chat', 'Chat', 'The song arrives as a text-message chat, backing vocals and all.', '#3b8bff'],
+    ['vinyl', 'Vinyl', 'Lyrics curve over a spinning record with the cover as its label.', 'var(--r)']
+  ]
+  const $ = (id) => document.getElementById(id)
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // Ticker.
+  const tickRow = STYLES.map(([, n, , c]) => `<span style="--c:${c}">${n}</span>`).join('')
+  $('tick').innerHTML = tickRow + tickRow
+
+  // Live mini versions of each style, played in the pinned screen.
+  const star = (x, y) => `<circle class="st" cx="${x}" cy="${y}" r=".7"/>`
+  const C_WORDS = ['midnight', 'slowly', 'paints', 'the', 'velvet', 'sky']
+  const C_PTS = [[28, 62], [46, 44], [68, 52], [84, 34], [104, 46], [126, 28]]
+  const bgStars = Array.from({ length: 40 }, (_, i) => `<circle class="bg-star" cx="${(i * 37) % 160}" cy="${(i * 53) % 90}" r="${0.15 + (i % 3) * 0.12}"/>`).join('')
+  const consSVG = `<svg viewBox="0 0 160 90" aria-hidden="true">${bgStars}${C_PTS.slice(1).map((p, i) => `<line x1="${C_PTS[i][0]}" y1="${C_PTS[i][1]}" x2="${p[0]}" y2="${p[1]}"/>`).join('')}${C_PTS.map(([x, y]) => star(x, y)).join('')}${C_PTS.map(([x, y], i) => `<text x="${x}" y="${y + 6}">${C_WORDS[i]}</text>`).join('')}<circle class="ring" r="2.4" cx="${C_PTS[0][0]}" cy="${C_PTS[0][1]}"/></svg>`
+  const streaks = Array.from({ length: 22 }, (_, i) => `<i class="streak" style="--r:${i * 16.4}deg;animation-delay:${-(i * 0.23) % 1.6}s"></i>`).join('')
+  const CODE = [
+    ['<i>41</i><span><span class="k">const</span> tempo = <span class="n">120</span>;</span>'],
+    ['<i>42</i><span class="c">// neon rain on the window glass</span>'],
+    ['<i>43</i><span><span class="k">for</span> (<span class="k">const</span> beat <span class="k">of</span> night) {</span>'],
+    ['<i>44</i><span>  glow.<span class="f">push</span>(beat * <span class="n">0.5</span>);</span>'],
+    ['<i>45</i><span>}</span>'],
+    ['<i>46</i><span class="c">// every streetlight hums our song</span>']
+  ]
+  const D_WORDS = [['hold', 8, 10, 0], ['the', 34, 10, 0], ['moment,', 8, 31, 1], ['make it', 8, 64, 0], ['last', 52, 64, 0]]
+  const CHAT = [['in', 'Neon rain on the window glass'], ['in', 'Every streetlight hums our song'], ['out', 'Hold the moment'], ['out', 'make it last'], ['in', 'oh, no']]
+  const V_WORDS = ['Midnight', 'slowly', 'paints', 'the', 'sky']
+  const DEMOS = [
+    `<div class="demo d-constellation" data-id="constellation">${consSVG}</div>`,
+    `<div class="demo d-kinetic dw" data-id="kinetic">${streaks}<div class="kstage" style="position:absolute;inset:0"></div></div>`,
+    `<div class="demo d-code" data-id="code"><div class="tabs"><span>velvet_hours.ts</span><span>night.md</span></div><div class="rows">${CODE.map((r) => `<div>${r[0]}</div>`).join('')}<div class="cur"><i>47</i><span><span class="k">const</span> line = <span class="s">"<span class="typed"></span></span><span class="caret"></span><span class="s">"</span>;</span></div></div><div class="status"><span>⎇ main</span><span>Ln 47</span><span>TypeScript</span><span>♪ Velvet Hours</span></div></div>`,
+    `<div class="demo d-design" data-id="design"><span class="lab"># Frame 3 — hold the moment</span><div class="fr">${D_WORDS.map(([w, x, y, big]) => `<span class="sk" style="left:${x}%;top:${y + 6}%;width:${w.length * (big ? 4.6 : 3.4)}cqw"></span><span class="dt${big ? ' big' : ''}" style="left:${x}%;top:${y}%">${w}</span>`).join('')}<span class="sel"></span><span class="cur"><svg viewBox="0 0 16 16"><path d="M1 1l5.2 13 1.9-5.4L13.5 6.7z"/></svg><b>Velvet AI</b></span></div><span class="ai">✦ Velvet AI is designing…</span></div>`,
+    `<div class="demo d-chat" data-id="chat"><div class="ph"></div></div>`,
+    `<div class="demo d-vinyl" data-id="vinyl"><div class="disc"></div><svg viewBox="0 0 160 90" aria-hidden="true"><defs><path id="varc" d="M 46 58 A 34 34 0 0 1 114 58"/></defs><text><textPath href="#varc" startOffset="50%" text-anchor="middle">${V_WORDS.map((w, i) => `<tspan data-i="${i}">${i ? ' ' : ''}${w}</tspan>`).join('')}</textPath></text></svg></div>`
+  ].join('')
+  let live = 'constellation'
+
+  // Pinned screen + list.
+  $('glass').innerHTML = DEMOS
+  $('dots').innerHTML = STYLES.map(() => '<i></i>').join('')
+  $('list').innerHTML = STYLES.map(([id, n, t, c]) => `<div class="item" data-id="${id}" style="--c:${c}"><h3>${n}</h3><p>${t}</p></div>`).join('')
+  const items = [...document.querySelectorAll('.item')]
+  const pick = (id) => {
+    document.querySelectorAll('#glass .demo').forEach((d) => d.classList.toggle('on', d.dataset.id === id))
+    live = id
+    items.forEach((i) => i.classList.toggle('on', i.dataset.id === id))
+    document.querySelectorAll('#dots i').forEach((d, k) => d.classList.toggle('on', STYLES[k][0] === id))
+  }
+  pick('constellation')
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && pick(e.target.dataset.id)), { rootMargin: '-45% 0px -45% 0px' })
+  items.forEach((i) => io.observe(i))
+
+  // Spotlight follows the pointer in the hero.
+  const hero = $('top')
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect()
+    hero.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    hero.style.setProperty('--my', `${e.clientY - r.top}px`)
+  })
+
+  // Kinetic: lyrics flying toward you (Velvet's preview song) — in the hero and in the Kinetic demo.
+  const SONG = 'Neon rain on the window glass / Every streetlight hums our song / Hold the moment, make it last / Midnight slowly paints the sky'.replace(/\//g, '').split(/\s+/).filter(Boolean)
+  const DEPTH = { '-1': [110, 1.9, 0, 14], 0: [0, 1, 1, 0], 1: [-125, 0.46, 0.8, 0], 2: [-205, 0.3, 0.45, 0.5] }
+  const kinetic = (stage) => {
+    const els = new Map()
+    let at = 0
+    return () => {
+      const want = new Map()
+      for (let d = -1; d <= 2; d++) if (at + d >= 0) want.set(at + d, d)
+      for (const [k, el] of els) if (!want.has(k)) { el.remove(); els.delete(k) }
+      for (const [k, d] of want) {
+        let el = els.get(k)
+        if (!el) {
+          el = document.createElement('span')
+          el.textContent = SONG[k % SONG.length]
+          stage.appendChild(el)
+          els.set(k, el)
+        }
+        const [y, s, o, b] = DEPTH[d]
+        const x = (k % 2 ? 1 : -1) * (6 + ((k * 37) % 9))
+        el.style.left = `calc(50% + ${(x * s).toFixed(1)}%)`
+        el.style.transform = `translate(-50%, -50%) translate(0, ${y}%) scale(${s})`
+        el.style.opacity = o
+        el.style.filter = b ? `blur(${b}px)` : 'none'
+        el.className = 'w ' + (d === 0 ? 'now' : d > 0 ? 'ahead' : '')
+      }
+      at++
+    }
+  }
+  const heroStep = kinetic($('stage'))
+  const demoStep = kinetic(document.querySelector('.kstage'))
+  heroStep()
+  demoStep()
+
+  // Demo engines: one step every 620 ms, only for the style on screen.
+  const consText = [...document.querySelectorAll('.d-constellation text')]
+  const consLines = [...document.querySelectorAll('.d-constellation line')]
+  const ring = document.querySelector('.d-constellation .ring')
+  const typed = document.querySelector('.d-code .typed')
+  const dWords = [...document.querySelectorAll('.d-design .dt')]
+  const dSkel = [...document.querySelectorAll('.d-design .sk')]
+  const sel = document.querySelector('.d-design .sel')
+  const cur = document.querySelector('.d-design .cur')
+  const ph = document.querySelector('.d-chat .ph')
+  const vWords = [...document.querySelectorAll('.d-vinyl tspan')]
+  const LYRIC = 'Hold the moment, make it last'
+  let n = 0
+  const steps = {
+    constellation: () => {
+      const k = n % (C_WORDS.length + 2)
+      consText.forEach((t, i) => t.setAttribute('class', i < k ? 'sung' : i === k ? 'now' : ''))
+      consLines.forEach((l, i) => l.classList.toggle('on', i < k))
+      const p = C_PTS[Math.min(k, C_WORDS.length - 1)]
+      ring.setAttribute('cx', p[0])
+      ring.setAttribute('cy', p[1])
+    },
+    kinetic: demoStep,
+    code: () => {
+      const k = n % 14
+      typed.textContent = LYRIC.slice(0, Math.round((Math.min(k, 10) / 10) * LYRIC.length))
+    },
+    design: () => {
+      const k = n % (D_WORDS.length + 3)
+      dWords.forEach((w, i) => w.classList.toggle('shown', i <= k))
+      dSkel.forEach((s, i) => s.classList.toggle('gone', i <= k))
+      const w = dWords[Math.min(k, dWords.length - 1)]
+      sel.style.cssText = `left:${w.offsetLeft - 4}px;top:${w.offsetTop - 4}px;width:${w.offsetWidth + 8}px;height:${w.offsetHeight + 8}px`
+      cur.style.cssText = `left:${w.offsetLeft + w.offsetWidth}px;top:${w.offsetTop + w.offsetHeight}px`
+    },
+    chat: () => {
+      const k = n % (CHAT.length * 2 + 3)
+      const shown = Math.min(CHAT.length, Math.floor(k / 2))
+      const typing = k % 2 === 1 && shown < CHAT.length
+      if (ph.dataset.k == k) return
+      ph.dataset.k = k
+      ph.innerHTML = CHAT.slice(0, shown).map(([s, t]) => `<div class="b ${s}">${t}</div>`).join('') + (typing ? `<div class="b ${CHAT[shown][0]} dots3"><i></i><i></i><i></i></div>` : '')
+    },
+    vinyl: () => {
+      const k = n % (V_WORDS.length + 2)
+      vWords.forEach((w, i) => w.setAttribute('class', i < k ? 'sung' : i === k ? 'now' : ''))
+    }
+  }
+  Object.values(steps).forEach((f) => f())
+  if (!calm) setInterval(() => { heroStep(); n++; steps[live]() }, 620)
+
+  // Karaoke card.
+  const line = 'Hold the moment, make it last'.split(' ')
+  const kara = $('kara')
+  kara.innerHTML = line.map((w) => `<span>${w}</span>`).join(' ')
+  const ks = [...kara.children]
+  let ki = 0
+  const kar = () => {
+    ks.forEach((s, i) => { s.className = i < ki ? 'done' : i === ki ? 'on' : '' })
+    ki = (ki + 1) % (line.length + 2)
+  }
+  kar()
+  if (!calm) setInterval(kar, 520)
+}
+</script>
+</body>
+</html>

@@ -31,9 +31,9 @@ export interface LyricsPayload {
   source: 'lrclib' | 'demo' | 'none'
 }
 
-export type LyricStyle = 'constellation' | 'clean' | 'editorial'
+export type LyricStyle = 'constellation' | 'kinetic' | 'code' | 'design' | 'chat' | 'vinyl'
 
-export const LYRIC_STYLES: LyricStyle[] = ['constellation', 'clean', 'editorial']
+export const LYRIC_STYLES: LyricStyle[] = ['constellation', 'kinetic', 'code', 'design', 'chat', 'vinyl']
 
 export type TextCase = 'normal' | 'lower' | 'upper'
 
@@ -44,11 +44,12 @@ export type ColorMode = 'white' | 'album'
 export type GlowMode = 'beat' | 'breathe' | 'static'
 
 /**
+ * led     = a bright LED strip all around the screen with a soft bloom of light
  * running = neon beams racing around the edges
  * soft    = thin neon rim + light spilling inward
  * both    = running beams + soft glow
  */
-export type GlowStyle = 'running' | 'soft' | 'both'
+export type GlowStyle = 'led' | 'running' | 'soft' | 'both'
 
 /** multi = every edge its own neon colour; single = one colour you pick. */
 export type BeamColors = 'multi' | 'single'
@@ -64,6 +65,8 @@ export type AmbientBackground = 'fit' | 'cover' | 'blur'
 export interface Settings {
   visible: boolean
   style: LyricStyle
+  /** Pick a random lyric style for every song instead of always using `style`. */
+  shuffleStyles: boolean
   /** Seconds added to the playback position. Positive = lyrics appear earlier. */
   offsetSec: number
 
@@ -72,7 +75,6 @@ export interface Settings {
   fontWeight: number
   textCase: TextCase
   colorMode: ColorMode
-  showNextLine: boolean
 
   glowEnabled: boolean
   glowMode: GlowMode
@@ -110,6 +112,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   visible: true,
   style: 'constellation',
+  shuffleStyles: false,
   offsetSec: 0,
 
   fontFamily: "'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif",
@@ -117,14 +120,13 @@ export const DEFAULT_SETTINGS: Settings = {
   fontWeight: 500,
   textCase: 'lower',
   colorMode: 'album',
-  showNextLine: true,
 
   glowEnabled: true,
   glowMode: 'beat',
   glowStrength: 0.9,
   glowSensitivity: 0.5,
   glowWhenMinimized: false,
-  glowStyle: 'both',
+  glowStyle: 'led',
   beamColors: 'multi',
   beamColor: '#ff2d95',
   glowColor: '#7b5cff',
@@ -211,3 +213,15 @@ export const AMBIENT_HOTKEY = 'Control+Alt+L'
 
 export const trackKeyOf = (np: Pick<NowPlaying, 'title' | 'artist'>): string =>
   `${np.title ?? ''}|${np.artist ?? ''}`
+
+/**
+ * The lyric style to use for a song. With shuffle on, every song gets its own
+ * style, picked from the song's title + artist so the desktop lyrics and the
+ * Now Playing screen always agree.
+ */
+export function styleFor(s: Pick<Settings, 'style' | 'shuffleStyles'>, trackKey: string): LyricStyle {
+  if (!s.shuffleStyles || !trackKey.replace('|', '')) return s.style
+  let h = 2166136261
+  for (let i = 0; i < trackKey.length; i++) h = Math.imul(h ^ trackKey.charCodeAt(i), 16777619)
+  return LYRIC_STYLES[(h >>> 0) % LYRIC_STYLES.length]
+}

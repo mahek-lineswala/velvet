@@ -6,7 +6,7 @@
   "main": "./out/main/index.js",
   "private": true,
   "scripts": {
-    "helper:build": "dotnet publish helper/NowPlaying -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o resources/helper",
+    "helper:build": "dotnet publish helper/NowPlaying -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o resources/helper",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck": "tsc --noEmit",
@@ -57,7 +57,8 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "installerIcon": "resources/icon.ico",
-      "uninstallerIcon": "resources/icon.ico"
+      "uninstallerIcon": "resources/icon.ico",
+      "artifactName": "Velvet-Setup.${ext}"
     }
   },
   "keywords": [

@@ -1,14 +1,14 @@
 // Lyrics window ("overlay"): the lyrics in the chosen style, plus the engine
 // that drives the neon edge lights in the four thin edge windows.
 
-import { useEffect, useRef, type CSSProperties } from 'react'
-import type { EdgesGeom } from '../../shared/types'
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { styleFor, type EdgesGeom } from '../../shared/types'
 import { useVelvetState } from './hooks/useVelvetState'
 import { Lyrics } from './components/Lyrics'
 import { EdgeLights, type EdgeOptions } from './lib/edgeLights'
 
 export default function App() {
-  const { clock, meta, playing, lines, palette, settings: s, ambient } = useVelvetState()
+  const { clock, meta, playing, lines, palette, art, settings: s, ambient } = useVelvetState()
 
   // ----- edge lights -----
   const edgeOpts: EdgeOptions = {
@@ -47,7 +47,12 @@ export default function App() {
   // ----- lyrics -----
   // While the Now Playing screen is up it shows its own (bigger) lyrics.
   const visible = s.visible && playing && !!lines?.length && !ambient
+  // With shuffle on, each song gets its own style.
+  const style = styleFor(s, meta.key)
+  const view = useMemo(() => ({ ...s, style }), [s, style])
+
   const vars = {
+    '--art': art ? `url("${art.replaceAll('"', '%22')}")` : 'none',
     '--c1': palette[0],
     '--c2': palette[1],
     '--font': s.fontFamily,
@@ -56,9 +61,9 @@ export default function App() {
   } as CSSProperties
 
   return (
-    <div className={`stage color-${s.colorMode} case-${s.textCase} style-${s.style}`} style={vars}>
+    <div className={`stage color-${s.colorMode} case-${s.textCase} style-${style}`} style={vars}>
       <div className={`anchor ${visible ? 'is-visible' : ''}`}>
-        <Lyrics key={`${s.style}|${meta.key}`} lines={lines ?? []} clock={clock} meta={meta} playing={playing} settings={s} />
+        <Lyrics key={`${style}|${meta.key}`} lines={lines ?? []} clock={clock} meta={meta} playing={playing} settings={view} />
       </div>
     </div>
   )

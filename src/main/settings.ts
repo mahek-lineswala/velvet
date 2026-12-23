@@ -15,10 +15,13 @@ export function loadSettings(): Settings {
   try {
     const merged = sanitize(JSON.parse(readFileSync(file(), 'utf8')) as Partial<Settings>)
     // Values from older versions that no longer exist fall back to the defaults.
-    if ((merged.style as string) === 'classic') merged.style = 'clean'
+    const oldStyle = merged.style as string
+    if (oldStyle === 'classic' || oldStyle === 'clean') merged.style = 'kinetic'
+    if (oldStyle === 'editorial') merged.style = 'code'
     if (!LYRIC_STYLES.includes(merged.style)) merged.style = DEFAULT_SETTINGS.style
+    merged.shuffleStyles = merged.shuffleStyles === true
     if (!['normal', 'lower', 'upper'].includes(merged.textCase)) merged.textCase = DEFAULT_SETTINGS.textCase
-    if (!['running', 'soft', 'both'].includes(merged.glowStyle)) merged.glowStyle = DEFAULT_SETTINGS.glowStyle
+    if (!['led', 'running', 'soft', 'both'].includes(merged.glowStyle)) merged.glowStyle = DEFAULT_SETTINGS.glowStyle
     if (!['multi', 'single'].includes(merged.beamColors)) merged.beamColors = DEFAULT_SETTINGS.beamColors
     if (!['fit', 'cover', 'blur'].includes(merged.ambientBackground)) merged.ambientBackground = DEFAULT_SETTINGS.ambientBackground
     return merged

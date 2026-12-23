@@ -1,5 +1,5 @@
 // Turns timed lyric lines into "which line and which word is being sung right now".
-// LRCLIB only has a start time per line, so word timings are estimated:
+// Synced lyrics only have a start time per line, so word timings are estimated:
 // the line's singing time is split across its words by character count.
 
 import type { LyricLine } from '../../../shared/types'

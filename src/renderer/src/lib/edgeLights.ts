@@ -5,6 +5,7 @@
 // and paints them from ONE animation loop:
 //   • beams – one or two neon comets racing around the border, white-hot head,
 //             long fading tail; each edge has its own colour (or your picked colour)
+//   • led   – a bright LED strip all the way around with a soft bloom of light
 //   • glow  – a thin neon line around the screen with soft light spilling inward
 // In beat mode the beams get brighter and thicker on every kick.
 // When nothing is playing the loop fades out and stops completely (0% CPU).
@@ -15,8 +16,7 @@
 
 import type { BeamColors, EdgesGeom, GlowMode, GlowStyle, Side } from '../../../shared/types'
 import { MULTI_HUES, SIDES } from '../../../shared/types'
-import { startLoopback, type LoopbackHandle } from './audio'
-import { BeatDetector } from './beat'
+import { beatBus } from './beatBus'
 
 export interface EdgeOptions {
   enabled: boolean
@@ -62,9 +62,9 @@ export class EdgeLights {
   private frame = 0
   private intensity = 0
   private level = 0
-  private audio: LoopbackHandle | null = null
-  private detector: BeatDetector | null = null
-  private audioStarting = false
+  /** Unsubscribe from the shared beat (null = not listening). */
+  private beatOff: (() => void) | null = null
+  private beatLevel = 0
 
   constructor(opts: EdgeOptions) {
     this.opts = opts
@@ -87,8 +87,8 @@ export class EdgeLights {
     this.frame = 0
     for (const s of this.surfaces.values()) s.win.close()
     this.surfaces.clear()
-    this.audio?.stop()
-    this.audio = null
+    this.beatOff?.()
+    this.beatOff = null
   }
 
   /* ---------- windows ---------- */
@@ -126,20 +126,10 @@ export class EdgeLights {
 
   private syncAudio(): void {
     const want = this.opts.enabled && this.opts.mode === 'beat'
-    if (want && !this.audio && !this.audioStarting) {
-      this.audioStarting = true
-      startLoopback()
-        .then((h) => {
-          this.audio = h
-          this.detector = new BeatDetector(h.analyser)
-        })
-        .catch((e) => console.warn('[edge] loopback audio unavailable, pulsing instead', e))
-        .finally(() => (this.audioStarting = false))
-    }
-    if (!want && this.audio) {
-      this.audio.stop()
-      this.audio = null
-      this.detector = null
+    if (want && !this.beatOff) this.beatOff = beatBus.subscribe((f) => (this.beatLevel = f.level))
+    if (!want && this.beatOff) {
+      this.beatOff()
+      this.beatOff = null
     }
   }
 
@@ -151,10 +141,10 @@ export class EdgeLights {
 
   private tick = (now: number): void => {
     const o = this.opts
-    if (this.detector && o.mode === 'beat' && o.playing) {
-      this.detector.sensitivity = o.sensitivity
-      this.level = this.detector.sample(now).level
-    } else if (o.mode === 'breathe' || (o.mode === 'beat' && !this.detector)) {
+    if (o.mode === 'beat' && beatBus.live) {
+      beatBus.sensitivity = o.sensitivity
+      this.level = o.playing ? this.beatLevel : 0
+    } else if (o.mode === 'breathe' || o.mode === 'beat') {
       this.level = 0.5 + 0.5 * Math.sin(now / 800)
     } else {
       this.level = 0
@@ -222,11 +212,57 @@ export class EdgeLights {
     const style = this.opts.style
     const widen = BEAM_WIDTH * (1 + 0.6 * this.level)
 
+    if (style === 'led') this.drawLed(s, path, r, g.width, g.height, g.thickness, beam, glow, I)
     if (style === 'soft' || style === 'both') this.drawSoft(s, path, r, g.width, g.height, g.thickness, glow, I)
     if (style === 'running' || style === 'both') {
       // A faint line so the border is always hinted, then the beams.
       for (const p of path.pieces(0, path.length)) if (crosses(p, r)) tube(s, p, glow[p.side], 1, 1, I * 0.18, BEAM_WIDTH)
       this.drawBeams(s, path, r, t, beam, I, widen)
+    }
+  }
+
+  /** LED strip: a solid bright line all round (beam colour) with a wide bloom (glow colour). */
+  private drawLed(
+    s: Surface,
+    path: Perimeter,
+    view: Box,
+    W: number,
+    H: number,
+    T: number,
+    beam: Record<Side, Tint>,
+    glow: Record<Side, Tint>,
+    I: number
+  ): void {
+    // Light spilling onto the screen (on the blurred layer, so it's extra soft).
+    const g = s.glow.ctx
+    const a = 0.42 * I
+    const fill = (x0: number, y0: number, x1: number, y1: number, tint: Tint, rx: number, ry: number, rw: number, rh: number): void => {
+      const lg = g.createLinearGradient(x0, y0, x1, y1)
+      lg.addColorStop(0, neon(tint, a, 62))
+      lg.addColorStop(0.45, neon(tint, a * 0.25, 62))
+      lg.addColorStop(1, neon(tint, 0))
+      g.fillStyle = lg
+      g.fillRect(rx, ry, rw, rh)
+    }
+    fill(0, 0, 0, T, glow.top, 0, 0, W, T)
+    fill(0, H, 0, H - T, glow.bottom, 0, H - T, W, T)
+    fill(0, 0, T, 0, glow.left, 0, 0, T, H)
+    fill(W, 0, W - T, 0, glow.right, W - T, 0, T, H)
+
+    for (const p of path.pieces(0, path.length)) {
+      if (!crosses(p, view)) continue
+      const line = (ctx: CanvasRenderingContext2D, width: number, color: string): void => {
+        ctx.beginPath()
+        ctx.moveTo(p.x0, p.y0)
+        ctx.lineTo(p.x1, p.y1)
+        ctx.lineWidth = width
+        ctx.lineCap = 'square'
+        ctx.strokeStyle = color
+        ctx.stroke()
+      }
+      line(g, 22, neon(glow[p.side], 0.9 * I, 60)) // bloom (GPU-blurred)
+      line(s.core.ctx, 5, neon(beam[p.side], 0.95 * I, 66)) // the LED strip
+      line(s.core.ctx, 1.6, `rgba(255,255,255,${(0.85 * I).toFixed(3)})`) // hot centre
     }
   }
 

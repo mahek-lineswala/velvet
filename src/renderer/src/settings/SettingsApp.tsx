@@ -28,9 +28,12 @@ const TABS: { id: Tab; label: string; glyph: string }[] = [
 ]
 
 const STYLE_OPTIONS: { id: LyricStyle; name: string; blurb: string }[] = [
-  { id: 'constellation', name: 'Constellation', blurb: 'Small words linked like stars' },
-  { id: 'clean', name: 'Clean', blurb: 'One quiet line at a time' },
-  { id: 'editorial', name: 'Editorial', blurb: 'Serif italic, words fade in' }
+  { id: 'constellation', name: 'Constellation', blurb: 'Each line becomes its own constellation' },
+  { id: 'kinetic', name: 'Kinetic', blurb: 'Words fly toward you, one after another' },
+  { id: 'code', name: 'Code', blurb: 'Lyrics typed into a code editor' },
+  { id: 'design', name: 'Design', blurb: 'An AI designs each line on a Figma-style canvas' },
+  { id: 'chat', name: 'Chat', blurb: 'Lyrics arrive as text messages' },
+  { id: 'vinyl', name: 'Vinyl', blurb: 'Words curve over a spinning record' }
 ]
 
 export default function SettingsApp() {
@@ -101,19 +104,24 @@ function NowPlaying({ meta, playing, art, demo }: { meta: TrackMeta; playing: bo
 /* ---------------- Tabs ---------------- */
 
 function StyleTab({ s, set }: { s: Settings; set: Set }) {
-  const pick = (style: LyricStyle): void => set({ style })
+  const pick = (style: LyricStyle): void => set({ style, shuffleStyles: false })
   return (
     <>
       <PanelHead title="Lyric style" sub="How lyrics appear on your screen. Hit Preview to see each one." />
       <div className="style-grid">
         {STYLE_OPTIONS.map((o) => (
-          <button key={o.id} className={`style-card ${s.style === o.id ? 'on' : ''}`} onClick={() => pick(o.id)}>
+          <button key={o.id} className={`style-card ${s.style === o.id && !s.shuffleStyles ? 'on' : ''}`} onClick={() => pick(o.id)}>
             <StyleThumb style={o.id} />
             <div className="style-name">{o.name}</div>
             <div className="style-blurb">{o.blurb}</div>
           </button>
         ))}
       </div>
+      <Section title="Shuffle">
+        <Row label="Shuffle styles" hint="Every song gets a random style">
+          <Toggle checked={s.shuffleStyles} onChange={(shuffleStyles) => set({ shuffleStyles })} />
+        </Row>
+      </Section>
       <Section title="Colour">
         <Row label="Word colour" hint="Album colours tint the lyrics with the cover art">
           <Segmented
@@ -124,9 +132,6 @@ function StyleTab({ s, set }: { s: Settings; set: Set }) {
               { value: 'album', label: 'Album colours' }
             ]}
           />
-        </Row>
-        <Row label="Show next line" hint="A faded preview of what's coming">
-          <Toggle checked={s.showNextLine} onChange={(showNextLine) => set({ showNextLine })} />
         </Row>
       </Section>
     </>
@@ -185,13 +190,14 @@ function GlowTab({ s, set }: { s: Settings; set: Set }) {
         <Row label="Keep on when minimised" hint="Off: the lights only run while the Now Playing screen is showing">
           <Toggle checked={s.glowWhenMinimized} onChange={(glowWhenMinimized) => set({ glowWhenMinimized })} />
         </Row>
-        <Row label="Effect" hint="Beams race around the edges; glow adds soft light along them">
+        <Row label="Effect" hint="LED lights the whole edge; Running sends beams around it">
           <Segmented
             value={s.glowStyle}
             onChange={(glowStyle) => set({ glowStyle })}
             options={[
-              { value: 'both', label: 'Running + glow' },
+              { value: 'led', label: 'LED' },
               { value: 'running', label: 'Running' },
+              { value: 'both', label: 'Running + glow' },
               { value: 'soft', label: 'Soft glow' }
             ]}
           />
@@ -259,7 +265,7 @@ function GlowTab({ s, set }: { s: Settings; set: Set }) {
                 min={1.5}
                 max={10}
                 step={0.5}
-                disabled={s.glowStyle === 'soft'}
+                disabled={s.glowStyle === 'soft' || s.glowStyle === 'led'}
                 onChange={(beamSeconds) => set({ beamSeconds })}
                 format={(v) => `${v}s`}
               />
@@ -413,7 +419,7 @@ function GeneralTab({ s, set }: { s: Settings; set: Set }) {
           </button>
         </Row>
       </Section>
-      <p className="about">Velvet 0.1 · lyrics from LRCLIB · closing this window keeps Velvet running in the tray.</p>
+      <p className="about">Velvet 0.1 · closing this window keeps Velvet running in the tray.</p>
     </>
   )
 }

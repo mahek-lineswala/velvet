@@ -2,9 +2,11 @@
 // the album cover fills the screen with a slow zoom (or blurred), a clock,
 // the track info and big lyrics in your chosen style. Esc minimises it.
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { styleFor } from '../../../shared/types'
 import { useVelvetState } from '../hooks/useVelvetState'
 import { Lyrics } from './Lyrics'
+import { Warp } from './Warp'
 
 export function AmbientApp() {
   const { clock, art, hq, meta, lines, palette, playing, settings: s } = useVelvetState()
@@ -54,8 +56,15 @@ export function AmbientApp() {
     }
   }, [])
 
+  // With shuffle on, each song gets its own style.
+  const style = styleFor(s, meta.key)
+  const view = useMemo(() => ({ ...s, style }), [s, style])
+
   // Lyrics are drawn here, bigger than on the desktop.
+  const cover = sharp ?? art
   const lyricVars = {
+    // The album cover, for styles that use it inside their design (Design's frames).
+    '--art': cover ? `url("${cover.replaceAll('"', '%22')}")` : 'none',
     '--c1': palette[0],
     '--c2': palette[1],
     '--font': s.fontFamily,
@@ -65,19 +74,20 @@ export function AmbientApp() {
 
   return (
     <div
-      className={`ambient bg-${s.ambientBackground} ${awake ? 'is-awake' : ''}`}
+      className={`ambient bg-${s.ambientBackground} is-${style} ${awake ? 'is-awake' : ''}`}
       style={{ ['--c1' as string]: palette[0], ['--c2' as string]: palette[1] }}
     >
       {art ? <img key={`b${art}`} className="ambient-backdrop" src={art} alt="" draggable={false} /> : <div className="ambient-backdrop cover-fallback" />}
       {s.ambientBackground !== 'blur' && sharp && <img key={sharp} className="ambient-cover" src={sharp} alt="" draggable={false} />}
       {s.ambientBackground !== 'blur' && smallOnly && <img key={`s${art}`} className="ambient-cover is-small" src={art!} alt="" draggable={false} />}
       <div className="ambient-shade" />
+      {style === 'kinetic' && <Warp playing={playing} color={palette[0]} />}
       {s.ambientClock && <Clock />}
 
       {s.visible && !!lines?.length && (
-        <div className={`ambient-lyrics stage color-${s.colorMode} case-${s.textCase} style-${s.style}`} style={lyricVars}>
+        <div className={`ambient-lyrics stage color-${s.colorMode} case-${s.textCase} style-${style}`} style={lyricVars}>
           <div className="anchor is-visible">
-            <Lyrics key={`${s.style}|${meta.key}`} lines={lines} clock={clock} meta={meta} playing={playing} settings={s} />
+            <Lyrics key={`${style}|${meta.key}`} lines={lines} clock={clock} meta={meta} playing={playing} settings={view} />
           </div>
         </div>
       )}

@@ -1,8 +1,12 @@
-// Constellation: small, quiet words scattered like stars. Each word gets a tiny
-// sparkle when it's sung and a hairline joins it to the previous one.
+// Constellation: every lyric line becomes its own constellation. The word being
+// sung is big, with a ring around its star (which pulses on the beat), then
+// shrinks once it's sung. When the next line starts, the old constellation
+// fades away as the new one draws in.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { currentWords, lineFinished, seeded, wordState, type StyleProps } from './common'
+import type { LyricLine } from '../../../../shared/types'
+import { wordsOf } from '../../lib/sync'
+import { lineFinished, seeded, wordState, type StyleProps } from './common'
 
 interface StarNode {
   x: number // 0..100 (%)
@@ -139,53 +143,94 @@ function useSize<T extends HTMLElement>() {
 }
 
 export function Constellation({ lines, sync }: StyleProps) {
-  const words = currentWords(lines, sync)
   const [skyRef, { w, h }] = useSize<HTMLDivElement>()
-  const aspect = Math.round((w / Math.max(1, h)) * 4) / 4 // rounded so tiny resizes don't reshuffle
-  const nodes = useMemo(() => layout(words.length, sync.line, aspect), [words.length, sync.line, aspect])
+  const aspect = w / Math.max(1, h)
+
+  // One constellation at a time: the current line. The previous one stays a
+  // moment longer, fading out, while the new one draws in.
+  let prev = -1
+  for (let i = sync.line - 1; i >= 0; i--) {
+    if (lines[i]?.text.trim()) {
+      prev = i
+      break
+    }
+  }
+  const current = sync.line >= 0 && lines[sync.line]?.text.trim() ? sync.line : -1
+  const box = { x: 0, y: 0, w: 100, h: 100 }
 
   return (
-    <div className={`sky ${lineFinished(sync, words) ? 'is-done' : ''}`}>
-      {/* Measured area: stars and hairlines share exactly the same box. */}
-      <div ref={skyRef} className="sky-area">
-      <div key={sync.line} className="sky-inner">
-        <svg className="sky-lines" viewBox={`0 0 ${w} ${h}`}>
-          {nodes.map((n, k) => {
-            if (n.parent < 0) return null
-            const a = nodes[n.parent]
-            // The line to a star draws in when that star's word is sung.
-            return (
-              <line
-                key={k}
-                x1={(a.x / 100) * w}
-                y1={(a.y / 100) * h}
-                x2={(n.x / 100) * w}
-                y2={(n.y / 100) * h}
-                pathLength={1}
-                className={`sky-link ${k <= sync.word ? 'on' : ''}`}
-              />
-            )
-          })}
-        </svg>
-        {words.map((wd, k) => {
-          const n = nodes[k]
-          if (!n) return null
-          const state = wordState(k, sync.word)
-          return (
-            <div
-              key={k}
-              className={`star is-${state}`}
-              style={{ left: `${n.x}%`, top: `${n.y}%`, '--sz': n.size.toFixed(2) } as CSSProperties}
-            >
-              <svg className="star-glyph" viewBox="0 0 24 24" aria-hidden>
-                <path d={STAR} />
-              </svg>
-              <span className={`word ${state} star-label ${n.labelBelow ? 'below' : ''}`}>{wd.text}</span>
-            </div>
-          )
-        })}
-      </div>
-      </div>
+    <div ref={skyRef} className={`sky ${current >= 0 && lineFinished(sync, wordsOf(lines, current)) ? 'is-done' : ''}`}>
+      {prev >= 0 && (
+        <Cluster key={prev} lines={lines} lineIdx={prev} current={false} activeWord={Number.MAX_SAFE_INTEGER} leaving box={box} zoneAspect={aspect} px={{ w, h }} />
+      )}
+      {current >= 0 && (
+        <Cluster key={current} lines={lines} lineIdx={current} current activeWord={sync.word} leaving={false} box={box} zoneAspect={aspect} px={{ w, h }} />
+      )}
     </div>
   )
 }
+
+interface ClusterProps {
+  lines: LyricLine[]
+  lineIdx: number
+  current: boolean
+  activeWord: number
+  /** The previous line's constellation, fading out. */
+  leaving: boolean
+  box: { x: number; y: number; w: number; h: number } // % of the sky
+  zoneAspect: number
+  px: { w: number; h: number }
+}
+
+/** One line's constellation, drawn inside its zone. */
+function Cluster({ lines, lineIdx, current, activeWord, leaving, box, zoneAspect, px }: ClusterProps) {
+  const words = wordsOf(lines, lineIdx)
+  const aspect = Math.round(zoneAspect * 4) / 4 // rounded so tiny resizes don't reshuffle
+  const nodes = useMemo(() => layout(words.length, lineIdx, aspect), [words.length, lineIdx, aspect])
+
+  // Zone-local % → sky % (with a little padding inside the zone).
+  const pad = 0.05
+  const X = (x: number): number => box.x + box.w * (pad + (1 - 2 * pad) * (x / 100))
+  const Y = (y: number): number => box.y + box.h * (pad + (1 - 2 * pad) * (y / 100))
+
+  return (
+    <div className={`cluster ${current ? 'is-current' : 'is-past'} ${leaving ? 'is-leaving' : ''}`}>
+      <svg className="sky-lines" viewBox={`0 0 ${px.w} ${px.h}`}>
+        {nodes.map((n, k) => {
+          if (n.parent < 0) return null
+          const a = nodes[n.parent]
+          return (
+            <line
+              key={k}
+              x1={(X(a.x) / 100) * px.w}
+              y1={(Y(a.y) / 100) * px.h}
+              x2={(X(n.x) / 100) * px.w}
+              y2={(Y(n.y) / 100) * px.h}
+              pathLength={1}
+              className={`sky-link ${k <= activeWord ? 'on' : ''}`}
+            />
+          )
+        })}
+      </svg>
+      {words.map((wd, k) => {
+        const n = nodes[k]
+        if (!n) return null
+        const state = wordState(k, activeWord)
+        return (
+          <div
+            key={k}
+            className={`star is-${state}`}
+            style={{ left: `${X(n.x)}%`, top: `${Y(n.y)}%`, '--sz': n.size.toFixed(2) } as CSSProperties}
+          >
+            {state === 'active' && <span className="star-ring" />}
+            <svg className="star-glyph" viewBox="0 0 24 24" aria-hidden>
+              <path d={STAR} />
+            </svg>
+            <span className={`word ${state} star-label ${n.labelBelow ? 'below' : ''}`}>{wd.text}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
