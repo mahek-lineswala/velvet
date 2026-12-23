@@ -1,0 +1,6 @@
+# Netlify: the website is plain HTML in website/ — nothing to build.
+# (Overrides whatever the Netlify dashboard guessed.)
+[build]
+  base = "website"
+  publish = "."
+  command = "echo 'Static site, nothing to build'"
