@@ -90,7 +90,7 @@ src/renderer/             React UI — one page, three views (#overlay, #ambient
 
 ## Website
 
-`website/` is a one-page download site (plain HTML, no build step). `.github/workflows/pages.yml` publishes it to GitHub Pages on every push to `main` (turn it on once in **Settings → Pages → Source: GitHub Actions**).
+`website/` is a one-page download site (plain HTML, no build step). It's hosted on Netlify, connected to this repo with **base directory** `website` and no build command, so every push to `main` updates the site.
 
 Its download buttons point to `https://github.com/mahek-lineswala/velvet/releases/latest/download/Velvet-Setup.exe`, so to make them work:
 
