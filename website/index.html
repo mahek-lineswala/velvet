@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0b080d;--bg2:#130e17;--ink:#f4eff7;--mute:#9d95a6;--line:#261e2c;--r:#ff3b5c;--b:#3b8bff;--p:#9b5cff;--g:#2fe07a;--rose:#ff4f8b;--mx:50%;--my:30%}
+:root{color-scheme:dark;--bg:#0b080d;--bg2:#130e17;--ink:#f4eff7;--mute:#9d95a6;--line:#261e2c;--r:#ff3b5c;--b:#3b8bff;--p:#9b5cff;--g:#2fe07a;--rose:#ff4f8b}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px}
@@ -23,12 +23,12 @@ a{color:inherit}
 .btn:active{transform:scale(.97)}
 .btn:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
 .btn.dl{background:var(--ink);color:#120a14;border:0}
-.btn.dl::before{content:'';position:absolute;inset:-2px;border-radius:inherit;z-index:-1;background:conic-gradient(from var(--a),var(--r),var(--b),var(--p),var(--g),var(--r));animation:spin 4s linear infinite;opacity:.9}
+.btn.dl::before{content:'';position:absolute;inset:-2px;border-radius:inherit;z-index:-1;background:linear-gradient(90deg,var(--r),var(--p),var(--b),var(--g));opacity:.9}
 .btn.dl:hover{background:#fff}
-@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes spin{to{--a:360deg}}
 .sub{color:var(--mute);font-size:17px;max-width:38em;margin:16px 0 0}
 section h2{font-size:clamp(32px,4.6vw,60px)}
+/* Sections off screen pause their animations (see the script). */
+.off,.off *,.off ::before,.off ::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -36,9 +36,14 @@ section h2{font-size:clamp(32px,4.6vw,60px)}
 
 <style>
 /* The whole window is framed by Velvet's edge lights: red top, blue right, purple bottom, green left, with two running beams. */
-.edge{position:fixed;inset:0;z-index:20;pointer-events:none;padding:3px;background:conic-gradient(from var(--a) at 50% 50%,transparent 0 18%,#fff 22%,transparent 26% 68%,#fff 72%,transparent 76%),linear-gradient(90deg,var(--g) 0 1.2%,transparent 1.2% 98.8%,var(--b) 98.8%),linear-gradient(180deg,var(--r) 0 2%,transparent 2% 98%,var(--p) 98%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 6s linear infinite}
+.edge{position:fixed;inset:0;z-index:20;pointer-events:none;padding:3px;background:linear-gradient(90deg,var(--g) 0 1.2%,transparent 1.2% 98.8%,var(--b) 98.8%),linear-gradient(180deg,var(--r) 0 2%,transparent 2% 98%,var(--p) 98%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* Two white beams running around the window: moved along the border path, so only they move — nothing repaints. */
+.beam{position:fixed;inset:0;z-index:21;pointer-events:none;contain:strict}
+.beam i{position:absolute;left:0;top:0;width:180px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff 70%,#fff);box-shadow:0 0 12px 2px rgba(255,255,255,.6);offset-path:inset(1.5px);offset-anchor:right center;offset-rotate:auto;animation:ride 9s linear infinite;will-change:offset-distance}
+.beam i+i{animation-delay:-4.5s}
+@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}
 .edge-glow{position:fixed;inset:0;z-index:19;pointer-events:none;box-shadow:inset 0 14px 40px -18px var(--r),inset -14px 0 40px -18px var(--b),inset 0 -14px 40px -18px var(--p),inset 14px 0 40px -18px var(--g)}
-nav{position:fixed;top:14px;left:50%;z-index:15;transform:translateX(-50%);width:min(980px,calc(100% - 32px));display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(18,13,22,.7);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px) saturate(1.4)}
+nav{position:fixed;top:14px;left:50%;z-index:15;transform:translateX(-50%);width:min(980px,calc(100% - 32px));display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px;border-radius:999px;background:rgba(16,11,20,.94);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 nav .brand{display:flex;align-items:center;gap:10px;font:800 17px Unbounded,sans-serif;text-decoration:none;margin-right:auto}
 nav .brand img{width:30px;height:30px;border-radius:8px}
 nav .links{display:flex;gap:4px}
@@ -48,6 +53,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 @media(max-width:720px){nav .links{display:none}}
 </style>
 <div class="edge" aria-hidden="true"></div>
+<div class="beam" aria-hidden="true"><i></i><i></i></div>
 <div class="edge-glow" aria-hidden="true"></div>
 <nav>
   <a class="brand" href="#top"><img src="icon.png" alt="">Velvet</a>
@@ -62,12 +68,12 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .o1{width:70vmax;height:70vmax;left:-20vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(255,59,92,.38),transparent);animation:drift1 18s ease-in-out infinite alternate}
 .o2{width:60vmax;height:60vmax;right:-22vmax;top:-10vmax;background:radial-gradient(closest-side,rgba(155,92,255,.42),transparent);animation:drift2 22s ease-in-out infinite alternate}
 .o3{width:55vmax;height:55vmax;left:10vmax;bottom:-34vmax;background:radial-gradient(closest-side,rgba(59,139,255,.3),transparent);animation:drift1 26s ease-in-out infinite alternate-reverse}
-.spot{position:absolute;inset:0;z-index:-1;background:radial-gradient(600px circle at var(--mx) var(--my),rgba(255,255,255,.07),transparent 60%)}
+.spot{position:absolute;left:0;top:0;width:1200px;height:1200px;margin:-600px 0 0 -600px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.07),transparent);pointer-events:none;will-change:transform;transform:translate(50vw,30vh)}
 @keyframes drift1{to{transform:translate(12vmax,8vmax) scale(1.1)}}
 @keyframes drift2{to{transform:translate(-10vmax,12vmax) scale(.9)}}
 .stage{position:relative;width:min(1100px,100%);height:clamp(220px,34vw,380px);margin:8px auto 0;font-family:Unbounded,Inter,sans-serif;font-weight:800}
-.w{position:absolute;left:50%;top:62%;font-size:clamp(40px,9vw,120px);line-height:1;white-space:nowrap;color:#fff;transition:transform .45s cubic-bezier(.2,.75,.25,1),left .45s cubic-bezier(.2,.75,.25,1),opacity .45s,filter .45s;will-change:transform}
-.w.now{text-shadow:0 0 40px rgba(255,79,139,.55)}
+.w{position:absolute;left:50%;top:62%;font-size:clamp(40px,9vw,120px);line-height:1;white-space:nowrap;color:#fff;transition:transform .45s cubic-bezier(.2,.75,.25,1),left .45s cubic-bezier(.2,.75,.25,1),opacity .35s;will-change:transform,opacity}
+.w.now{text-shadow:0 0 30px rgba(255,79,139,.5)}
 .w.ahead{color:rgba(255,255,255,.75)}
 @starting-style{.w{opacity:0;transform:translate(-50%,-50%) translate(0,-210%) scale(.16)}}
 .hero h1{font-size:clamp(34px,5.4vw,64px);max-width:14ch;margin:0 auto}
@@ -110,7 +116,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .pin{position:sticky;top:110px;align-self:start}
 .mon{position:relative;padding:10px;border-radius:16px;background:#050406;box-shadow:0 50px 120px rgba(0,0,0,.6),0 0 0 1px #1e1823}
 .mon .glass{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;container-type:inline-size}
-.mon .led{position:absolute;inset:-2px;border-radius:18px;padding:2px;pointer-events:none;background:conic-gradient(from var(--a),var(--r),var(--b),var(--p),var(--g),var(--r));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 5s linear infinite}
+.mon .led{position:absolute;inset:-2px;border-radius:18px;padding:2px;pointer-events:none;background:linear-gradient(180deg,var(--r),transparent 35%,transparent 65%,var(--p)),linear-gradient(90deg,var(--g),var(--b));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .dots{display:flex;gap:8px;justify-content:center;margin-top:18px}
 .dots i{width:8px;height:8px;border-radius:99px;background:#3a3043;transition:width .4s,background .4s}
 .dots i.on{width:28px;background:var(--ink)}
@@ -227,7 +233,9 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
 .kara span.done{color:#c9c1d1}
 /* 2: a little screen with edge lights. */
 .mini{position:relative;width:min(70%,220px);aspect-ratio:16/10;border-radius:8px;background:#060508}
-.mini::before{content:'';position:absolute;inset:-2px;border-radius:10px;padding:3px;background:conic-gradient(from var(--a),transparent 0 20%,#fff 24%,transparent 28% 70%,#fff 74%,transparent 78%),linear-gradient(90deg,var(--g) 0 4%,transparent 4% 96%,var(--b) 96%),linear-gradient(180deg,var(--r) 0 6%,transparent 6% 94%,var(--p) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 3s linear infinite}
+.mini::before{content:'';position:absolute;inset:-2px;border-radius:10px;padding:3px;background:linear-gradient(90deg,var(--g) 0 4%,transparent 4% 96%,var(--b) 96%),linear-gradient(180deg,var(--r) 0 6%,transparent 6% 94%,var(--p) 94%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.mini i{position:absolute;left:0;top:0;width:40px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff);box-shadow:0 0 8px #fff;offset-path:inset(-0.5px round 9px);offset-anchor:right center;offset-rotate:auto;animation:ride 3s linear infinite}
+.mini i+i{animation-delay:-1.5s}
 .mini::after{content:'';position:absolute;inset:-18px;border-radius:24px;z-index:-1;box-shadow:0 0 50px rgba(155,92,255,.35)}
 /* 3: spinning record. */
 .rec{width:min(44%,150px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ddd 0 2.5%,transparent 3%),radial-gradient(circle,transparent 0 28%,#0c0c0c 29%),conic-gradient(#ff4f8b,#ff9a3c,#ffd36e,#ff4f8b);box-shadow:0 0 0 2px #1b1b1b,0 20px 40px rgba(0,0,0,.5);animation:rot 2.2s linear infinite;position:relative}
@@ -257,7 +265,7 @@ nav .btn{min-height:40px;padding:0 18px;font-size:14px}
     <p class="sub">It sits quietly in the tray and wakes up when the music does.</p>
     <div class="bento">
       <div class="cell c1"><div class="art"><div class="kara" id="kara"></div></div><h3>Synced, word by word</h3><p>Lyrics follow the song and light up each word as it's sung.</p></div>
-      <div class="cell c2"><div class="art"><div class="mini"></div></div><h3>Neon edge lights</h3><p>An LED strip or running beams around your screen, pulsing with the bass.</p></div>
+      <div class="cell c2"><div class="art"><div class="mini"><i></i><i></i></div></div><h3>Neon edge lights</h3><p>An LED strip or running beams around your screen, pulsing with the bass.</p></div>
       <div class="cell c3"><div class="art"><div class="rec"></div></div><h3>Now Playing screen</h3><p>Full screen, high-res cover, big lyrics. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> any time.</p></div>
       <div class="cell c4"><div class="art"><div class="chips"><span>Spotify</span><span>YouTube</span><span>Your browser</span></div></div><h3>Works with your player</h3><p>If Windows shows it in the media controls, Velvet sees it.</p></div>
       <div class="cell c5"><div class="art"><div class="deck"><i></i><i></i><i></i></div></div><h3>Shuffle styles</h3><p>Let every song pick its own look, or lock in a favourite.</p></div>
@@ -315,7 +323,8 @@ details a{color:var(--ink)}
 <style>
 /* The download block: one big move, lots of room around it. */
 .cta{position:relative;overflow:hidden;text-align:center;padding-block:clamp(90px,14vw,200px);isolation:isolate}
-.cta::before{content:'';position:absolute;left:50%;top:50%;width:min(900px,140vw);aspect-ratio:1;translate:-50% -50%;z-index:-1;border-radius:50%;background:conic-gradient(from var(--a),rgba(255,59,92,.35),rgba(59,139,255,.35),rgba(155,92,255,.4),rgba(47,224,122,.3),rgba(255,59,92,.35));-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);animation:spin 14s linear infinite}
+.cta::before{content:'';position:absolute;left:50%;top:50%;width:min(900px,140vw);aspect-ratio:1;translate:-50% -50%;z-index:-1;border-radius:50%;background:conic-gradient(rgba(255,59,92,.35),rgba(59,139,255,.35),rgba(155,92,255,.4),rgba(47,224,122,.3),rgba(255,59,92,.35));-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);animation:turn 14s linear infinite;will-change:transform}
+@keyframes turn{to{rotate:360deg}}
 .cta img{width:96px;height:96px;border-radius:24px;margin-bottom:28px;animation:float 5s ease-in-out infinite}
 .cta h2{font-size:clamp(36px,7vw,88px);max-width:12ch;margin:0 auto 36px}
 .cta .btn.dl{min-height:60px;padding:0 34px;font-size:18px}
@@ -411,10 +420,10 @@ footer .base{max-width:1240px;margin:36px auto 0;padding-top:20px;border-top:1px
 
   // Spotlight follows the pointer in the hero.
   const hero = $('top')
+  const spot = hero.querySelector('.spot')
   hero.addEventListener('pointermove', (e) => {
     const r = hero.getBoundingClientRect()
-    hero.style.setProperty('--mx', `${e.clientX - r.left}px`)
-    hero.style.setProperty('--my', `${e.clientY - r.top}px`)
+    spot.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`
   })
 
   // Kinetic: lyrics flying toward you (Velvet's preview song) — in the hero and in the Kinetic demo.
@@ -440,7 +449,6 @@ footer .base{max-width:1240px;margin:36px auto 0;padding-top:20px;border-top:1px
         el.style.left = `calc(50% + ${(x * s).toFixed(1)}%)`
         el.style.transform = `translate(-50%, -50%) translate(0, ${y}%) scale(${s})`
         el.style.opacity = o
-        el.style.filter = b ? `blur(${b}px)` : 'none'
         el.className = 'w ' + (d === 0 ? 'now' : d > 0 ? 'ahead' : '')
       }
       at++
@@ -500,7 +508,21 @@ footer .base{max-width:1240px;margin:36px auto 0;padding-top:20px;border-top:1px
     }
   }
   Object.values(steps).forEach((f) => f())
-  if (!calm) setInterval(() => { heroStep(); n++; steps[live]() }, 620)
+  // Only animate what's on screen: hero words when the hero is visible, the
+  // style demo when the styles section is, and pause CSS animations elsewhere.
+  const seen = new Set()
+  const vis = new IntersectionObserver((es) => es.forEach((e) => {
+    e.target.classList.toggle('off', !e.isIntersecting)
+    if (e.isIntersecting) seen.add(e.target.id)
+    else seen.delete(e.target.id)
+  }))
+  document.querySelectorAll('header, section, .ticker').forEach((el) => vis.observe(el))
+  if (!calm)
+    setInterval(() => {
+      if (document.hidden) return
+      if (seen.has('top')) heroStep()
+      if (seen.has('styles')) { n++; steps[live]() }
+    }, 620)
 
   // Karaoke card.
   const line = 'Hold the moment, make it last'.split(' ')
@@ -513,7 +535,7 @@ footer .base{max-width:1240px;margin:36px auto 0;padding-top:20px;border-top:1px
     ki = (ki + 1) % (line.length + 2)
   }
   kar()
-  if (!calm) setInterval(kar, 520)
+  if (!calm) setInterval(() => seen.has('features') && !document.hidden && kar(), 520)
 }
 </script>
 </body>
